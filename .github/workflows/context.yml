@@ -22,6 +22,11 @@ jobs:
       - uses: actions/checkout@v4
 
       # Runs a single command using the runners shell
+        
+      - name: Get fresh fiziko
+        run: git clone https://github.com/jemmybutton/fiziko.git && cp fiziko/fiziko.mp .
+        working-directory: lettrines
+
       - name: Build lettrines
         run: mpost lettrines.mp
         working-directory: lettrines

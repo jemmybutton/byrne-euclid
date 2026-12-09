@@ -53,8 +53,8 @@ forever:
     picture lettrinePicture;
 
     if (lettrineLine = "plate"):
-        brIterations := 3;
-        lfIterations := 2;
+        brIterations := 5;
+        lfIterations := 4;
         symMode := 1;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
@@ -81,8 +81,8 @@ forever:
             draw (0, 0) withcolor (0, 1, 0);
         );
     else:
-        brIterations := 2;
-        lfIterations := 2;
+        brIterations := 3;
+        lfIterations := 3;
         symMode := 0;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
