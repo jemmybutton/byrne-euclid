@@ -1,6 +1,6 @@
-%    lettrine-generator 0.2.0a
+%    lettrine-generator 0.2.1a
 %    MetaPost lettrines generator
-%    Copyright 2021 Sergey Slyusarev
+%    Copyright 2026 Sergey Slyusarev
 %
 %    This program is free software: you can redistribute it and/or modify
 %    it under the terms of the GNU General Public License as published by
@@ -20,8 +20,8 @@ input ornament_engine;
 outputformat := "eps";
 
 color lettrineBGcolor, lettrineFGcolor;
-lettrineBGcolor := black;
-lettrineFGcolor := white;
+lettrineBGcolor := white;
+lettrineFGcolor := black;
 
 string lettrinesFile, lettrineLine, lettrineSymbol[];
 numeric lettrineCount[], lettrineNumber;
@@ -60,6 +60,7 @@ forever:
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
             closefrom("lettrine_" & lettrineLine & ".mp");
             fill givenOutline0 withcolor (0,0,0);
+            draw givenOutline0 withcolor (1,0,0);
             draw subpath (0,2) of givenOutline1 withcolor (1,1,0);
             draw subpath (2,4) of givenOutline1 withcolor (1,0,0);
             for i := 2 step 1 until totalLines:
@@ -88,6 +89,7 @@ forever:
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
             closefrom("lettrine_" & lettrineLine & ".mp");
             fill givenOutline0 withcolor (0,0,0);
+            draw givenOutline0 withcolor (1,0,0);
             draw subpath (0,1) of givenOutline1 withcolor (1,1,0);
             draw subpath (1,2) of givenOutline1 withcolor (1,1,0);
             draw subpath (2,3) of givenOutline1 withcolor (1,1,0);
