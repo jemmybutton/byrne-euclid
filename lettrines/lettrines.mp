@@ -56,6 +56,7 @@ forever:
         brIterations := 5;
         lfIterations := 3;
         berIterations := 1;
+        scFac := 1.2;
         symMode := 1;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
@@ -79,6 +80,7 @@ forever:
         brIterations := 3;
         lfIterations := 2;
         berIterations := 1;
+        scFac := 1;
         symMode := 2;
         lettrinePicture := image(
             draw (0, 0) withcolor (0, 1, 0);
@@ -87,6 +89,7 @@ forever:
         brIterations := 3;
         lfIterations := 3;
         berIterations := 1;
+        scFac := 1;
         symMode := 0;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
@@ -111,7 +114,7 @@ forever:
     fi;
 
     writeOutPicture(lettrineLine & decimal(lettrineCount - 1) & ".mps",
-        produceOrnamentImage(lettrinePicture, 1, lettrineBGcolor, lettrineFGcolor, symMode, brIterations, lfIterations, berIterations)
+        produceOrnamentImage(lettrinePicture, scFac, lettrineBGcolor, lettrineFGcolor, symMode, brIterations, lfIterations, berIterations)
         );
 
 endfor;

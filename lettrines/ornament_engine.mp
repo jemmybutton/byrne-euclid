@@ -174,10 +174,10 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped) =
 				draw brPath;
 			fi;
 		elseif str @# = "berryA":
-			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stemVector@#);
+			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stVector@#);
 			draw brPath;
 		else:
-			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stemVector@#);
+			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stVector@#);
 			draw brPath;
 		fi;
     );
@@ -201,7 +201,7 @@ vardef applyBranchTransform (expr p, brOrigin, brAngle, brScale, brFlipped, brSt
     if brScale > 0:
         somePath := somePath scaled (brScale);
     fi;
-    somePath := somePath shifted (someStem*ornamentScaleFactor);
+    somePath := somePath shifted someStem;
     (somePath rotated brAngle) shifted brOrigin
 enddef;
 
@@ -222,7 +222,7 @@ vardef addBranch@#(expr brPath, brActive, brOrigin, brAngle, brScale, brFlipped,
     if (picture brPath):
 		branchElements[branchNumber + 1] := brPath;
     fi;
-    branchOutline[branchNumber + 1] := pathOutline(brPathToStore, (outlineThickness*ornamentScaleFactor));
+    branchOutline[branchNumber + 1] := pathOutline(brPathToStore, olThickness);
     branchActive[branchNumber + 1] := brActive;
     branchOrigin[branchNumber + 1] := brOrigin;
     branchAngle[branchNumber + 1] := brAngle;
@@ -242,7 +242,7 @@ vardef addMeristem@#(expr mrPath, mrOrientation, mrParentBranch) =
     meristemPath[meristemNumber] := mrPath;
     meristemOrientation[meristemNumber] := mrOrientation;
     meristemParentBranch[meristemNumber] := mrParentBranch;
-    meristemOrder[meristemNumber] := shuffleNumbers(floor(arclength(meristemPath[meristemNumber])/(meristemResolution*ornamentScaleFactor)));
+    meristemOrder[meristemNumber] := shuffleNumbers(floor(arclength(meristemPath[meristemNumber])/mrResolution));
     if (length(str @#) > 0):
         meristemType[meristemNumber] := str @#;
     else:
@@ -332,9 +332,9 @@ enddef;
 vardef addBud@#(expr mrLocTime, s, w) =
     save l;
     if not known meristemBuds.@#[currentMeristemNumber]:
-        meristemBuds.@#[currentMeristemNumber] := (branchMaxSize@# * ornamentScaleFactor, 0);
-        for i := 1 step 1 until floor(arclength(meristemPath[currentMeristemNumber])/(meristemResolution*ornamentScaleFactor)):
-            meristemBuds.@#[currentMeristemNumber] := meristemBuds.@#[currentMeristemNumber] -- (branchMaxSize@# * ornamentScaleFactor, 0);
+        meristemBuds.@#[currentMeristemNumber] := (brMaxSize@#, 0);
+        for i := 1 step 1 until floor(arclength(meristemPath[currentMeristemNumber])/(mrResolution)):
+            meristemBuds.@#[currentMeristemNumber] := meristemBuds.@#[currentMeristemNumber] -- (brMaxSize@#, 0);
         endfor;
     fi;
     l := length(meristemBuds.@#[currentMeristemNumber]);
@@ -369,11 +369,7 @@ vardef checkBud@#(expr mrLocTime) =
     fi;
     if not branchExists:
         if not known meristemBuds.@#[currentMeristemNumber]:
-            if (branchMaxSize@# < infinity):
-                rv := branchMaxSize@# * ornamentScaleFactor;
-            else:
-                rv := branchMaxSize@#;
-            fi;
+            rv := brMaxSize@#;
         else:
             rv := xpart(point mrLocTime of meristemBuds.@#[currentMeristemNumber]);
         fi;
@@ -387,7 +383,7 @@ vardef checkIfBudsLeft@# =
     if not known meristemBuds.@#[currentMeristemNumber]:
         true
     else:
-        xpart(urcorner(meristemBuds.@#[currentMeristemNumber])) >= branchMinSize@# * ornamentScaleFactor
+        xpart(urcorner(meristemBuds.@#[currentMeristemNumber])) >= brMinSize@#
     fi
 enddef;
 
@@ -460,8 +456,8 @@ vardef positionBranch@#(expr mrNumber) =
     if checkIfBudsLeft@#:
         for budTime = scantokens(sortBuds@#(meristemOrder[currentMeristemNumber])):
             brSizeUpperLimit := checkBud@#(budTime);
-            if (brSizeUpperLimit >= branchMinSize@# * ornamentScaleFactor) and (brSizeUpperLimit > brMaxScale):
-                mrTime := arctime (meristemResolution * ornamentScaleFactor * budTime) of meristemPath[currentMeristemNumber];
+            if (brSizeUpperLimit >= brMinSize@#) and (brSizeUpperLimit > brMaxScale):
+                mrTime := arctime (mrResolution * budTime) of meristemPath[currentMeristemNumber];
                 currentBudTime := mrTime;
                 if (arclength(meristemPath[currentMeristemNumber]) > 0):
                     directionVector := 1/2[
@@ -482,7 +478,7 @@ vardef positionBranch@#(expr mrNumber) =
                     brOrigin,
                     brAngle,
                     meristemParentBranch[currentMeristemNumber],
-                    branchMinSize@# * ornamentScaleFactor, brSizeUpperLimit);
+                    brMinSize@#, brSizeUpperLimit);
                 addBud@#(budTime, brScale, 1);
                 if brScale > brMaxScale:
                     addBranch@#(makeBranchPath@#(brOrigin, brAngle, brScale, brFlipped), true, brOrigin, brAngle, brScale, brFlipped, true);
@@ -492,7 +488,7 @@ vardef positionBranch@#(expr mrNumber) =
             fi;
         endfor;
         meristemOrder[currentMeristemNumber] := sortBuds@#(meristemOrder[currentMeristemNumber]);
-        if (brMaxScale >= branchMinSize@# * ornamentScaleFactor):
+        if (brMaxScale >= brMinSize@#):
             toNextBranch;
             addBud.common(brMaxScaleLocTime, 0, 5);
             addBranchMeristem;
@@ -505,9 +501,9 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, brParent, minSize, max
     save s, rv, intersects, candidateBranchPath;
     boolean intersects;
     path candidateBranchPath;
-    rv := maxSize + 2(branchSizeResolution*ornamentScaleFactor);
+    rv := maxSize + 2(brsResolution);
     forever:
-        rv := rv - 2(branchSizeResolution*ornamentScaleFactor);
+        rv := rv - 2(brsResolution);
         candidateBranchPath := pathpart makeBranchPath@#(brOrigin, brAngle, rv, brFlipped);
         intersects := checkIfIntersects(
             candidateBranchPath,
@@ -515,9 +511,9 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, brParent, minSize, max
         exitif ((rv < minSize) or ((not intersects) and (length(candidateBranchPath) > 0)));
     endfor;
     if (not checkIfIntersects(
-        pathpart makeBranchPath@#(brOrigin, brAngle, rv + (branchSizeResolution*ornamentScaleFactor), brFlipped),
+        pathpart makeBranchPath@#(brOrigin, brAngle, rv + (brsResolution), brFlipped),
         brParent)):
-        rv := rv + (branchSizeResolution*ornamentScaleFactor);
+        rv := rv + (brsResolution);
     fi;
     rv
 enddef;
@@ -649,7 +645,7 @@ vardef branchPic(expr brNumber) =
     image(
         if (brType = "curlA") or (brType = "curlB"):
             p0 := branchPath[brNumber];
-            p1 := ((fullcircle shifted (1/2, 0)) scaled 2/3pt);
+            p1 := ((fullcircle shifted (1/2, 0)) scaled 2/3pt) scaled ornamentScaleFactor;
             if branchFlipped[brNumber]:
                 p1 := p1 rotated 180;
             fi;
@@ -732,7 +728,7 @@ vardef branchPic(expr brNumber) =
 			draw branchOrigin[brNumber] {dir(a1)} .. pp3 withpen normalpen withcolor ornamentForegroundColor;
 			fill p0 withcolor ornamentBackgroundColor;
 			draw sphere.c(w1) shifted pp2 withcolor ornamentForegroundColor;
-			fill (fullcircle scaled 1pt) shifted pp4 withcolor ornamentForegroundColor;
+			fill (fullcircle scaled (1pt*ornamentScaleFactor)) shifted pp4 withcolor ornamentForegroundColor;
         else:
             if(length(branchPath[brNumber]) > 0):
                 draw branchPath[brNumber] withcolor ornamentForegroundColor withpen normalpen;
@@ -753,7 +749,7 @@ begingroup
 save pathToMakeBranch, numberOfParts, i, minSize;
     path pathToMakeBranch[];
     numeric numberOfParts, minSize;
-    minSize := 20meristemResolution * ornamentScaleFactor;
+    minSize := 20mrResolution;
     for particularPath within seedPicture:
         if not filled particularPath:
             pathToMakeBranch0 := pathpart particularPath;
@@ -779,9 +775,22 @@ enddef;
 vardef produceOrnamentImage(expr seedPicture, ornScaleFactor, bgColor, fgColor, symMode, branchIterations, leafIterations, berryIterations) =
 save branchNumber, meristemNumber, symmetryMode, ornamentBackgroundColor, ornamentForegroundColor;
 save ornamentScaleFactor, ornamentImage;
+save mrResolution, olThickness, brsResolution, brMinSize, brMaxSize, stVector;
 
     ornamentScaleFactor := ornScaleFactor;
+	mrResolution := meristemResolution * ornamentScaleFactor;
+	olThickness := outlineThickness * ornamentScaleFactor;
+	brsResolution := branchSizeResolution * ornamentScaleFactor;
 
+    forsuffixes i := scantokens(branchTypesList):
+        brMaxSize.i := branchMaxSize.i * ornamentScaleFactor;
+        brMinSize.i := branchMinSize.i * ornamentScaleFactor;
+        if (pair stemVector.i):
+			pair stVector.i;
+			stVector.i := stemVector.i * ornamentScaleFactor;
+		fi;
+    endfor;
+	
     color ornamentBackgroundColor, ornamentForegroundColor;
     ornamentForegroundColor := fgColor;
     ornamentBackgroundColor := bgColor;
