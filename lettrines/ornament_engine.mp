@@ -173,6 +173,9 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped) =
 				brPath := (0,0);
 				draw brPath;
 			fi;
+		elseif str @# = "berryA":
+			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stemVector@#);
+			draw brPath;
 		else:
 			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stemVector@#);
 			draw brPath;
@@ -198,7 +201,7 @@ vardef applyBranchTransform (expr p, brOrigin, brAngle, brScale, brFlipped, brSt
     if brScale > 0:
         somePath := somePath scaled (brScale);
     fi;
-    somePath := somePath shifted (someStem*(outlineThickness*ornamentScaleFactor));
+    somePath := somePath shifted (someStem*ornamentScaleFactor);
     (somePath rotated brAngle) shifted brOrigin
 enddef;
 
@@ -627,9 +630,9 @@ numeric branchMeristemCount.berryA, branchMinSize.berryA, branchMazSize.berryA;
 pair stemVector.berryA;
 branchTemplate.berryA := fullcircle shifted(-1/2, 0);
 branchMeristemCount.berryA := 0;
-branchMinSize.berryA := 1/2mm;
-branchMaxSize.berryA := 1/4cm;
-stemVector.berryA := (-1, 0);
+branchMinSize.berryA := 1mm;
+branchMaxSize.berryA := 7/6mm;
+stemVector.berryA := (-3/4, 1);
 
 branchMaxSize.common := 20cm; % to make meaningful in the future
 
@@ -646,12 +649,14 @@ vardef branchPic(expr brNumber) =
     image(
         if (brType = "curlA") or (brType = "curlB"):
             p0 := branchPath[brNumber];
-            p1 := ((fullcircle shifted (1/2, 0)) scaled 1/2pt) rotated (angle(direction 0 of reverse(p0)) - 90);
+            p1 := ((fullcircle shifted (1/2, 0)) scaled 2/3pt);
             if branchFlipped[brNumber]:
                 p1 := p1 rotated 180;
             fi;
-            draw p1 shifted (point 0 of reverse(p0)) withpen thickpen withcolor ornamentForegroundColor;
-            draw p0 withpen pencircle scaled 1/2pt withcolor ornamentForegroundColor;
+            p1 := (p1 rotated (angle(direction 0 of reverse(p0)) - 90)) shifted (point 0 of reverse(p0)) ;
+            fill p1 withcolor ornamentForegroundColor;
+            draw p1 withpen normalpen withcolor ornamentForegroundColor;
+            draw p0 withpen normalpen withcolor ornamentForegroundColor;
         elseif (brType = "leafA") or (brType = "leafB"):
             p0 := branchPath[brNumber];
             draw p0 withcolor ornamentForegroundColor withpen thinpen;
@@ -710,9 +715,27 @@ vardef branchPic(expr brNumber) =
 			);
 			clip shadingPic to p0;
 			draw shadingPic;
+		elseif brType = "berryA":
+			p0 := branchPath[brNumber];
+			if branchFlipped[brNumber]:
+			p0 := reverse(p0);
+			fi;
+			pp1 := point 0 of  p0;
+			pp2 := 1/2[pp1, point 4 of p0];
+			pp3 := point 1 of  p0;
+			pp4 := 1/2[point 5 of p0, pp2];
+			w1 := branchScale[brNumber];
+			a1 := branchAngle[brNumber] + 90;
+			if branchFlipped[brNumber]:
+				a1 := a1 + 180;
+			fi;
+			draw branchOrigin[brNumber] {dir(a1)} .. pp3 withpen normalpen withcolor ornamentForegroundColor;
+			fill p0 withcolor ornamentBackgroundColor;
+			draw sphere.c(w1) shifted pp2 withcolor ornamentForegroundColor;
+			fill (fullcircle scaled 1pt) shifted pp4 withcolor ornamentForegroundColor;
         else:
             if(length(branchPath[brNumber]) > 0):
-                draw branchPath[brNumber] withcolor ornamentForegroundColor withpen pencircle scaled 1/2;
+                draw branchPath[brNumber] withcolor ornamentForegroundColor withpen normalpen;
             fi;
         fi;
     )
@@ -753,7 +776,7 @@ save pathToMakeBranch, numberOfParts, i, minSize;
 endgroup
 enddef;
 
-vardef produceOrnamentImage(expr seedPicture, ornScaleFactor, bgColor, fgColor, symMode, branchIterations, leafIterations) =
+vardef produceOrnamentImage(expr seedPicture, ornScaleFactor, bgColor, fgColor, symMode, branchIterations, leafIterations, berryIterations) =
 save branchNumber, meristemNumber, symmetryMode, ornamentBackgroundColor, ornamentForegroundColor;
 save ornamentScaleFactor, ornamentImage;
 
@@ -795,6 +818,12 @@ save ornamentScaleFactor, ornamentImage;
         endfor;
     endfor;
 
+    for j := 0 step 1 until berryIterations - 1:
+        for i = scantokens shuffleNumbers(meristemNumber):
+			positionBranch.berryA(i);
+        endfor;
+    endfor;
+    
     image(
         for particularPath within seedPicture:
             if filled particularPath:
