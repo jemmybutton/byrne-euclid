@@ -97,13 +97,12 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic
 	if str @# = "leafA":
 		save t;
 		numeric t[];
-		p0 := meristemPath[currentMeristemNumber];
 		if brFlipped:
 			sideSign := -1;
-			p1 := subpath (currentBudTime, length(p0)) of p0;			
+			p1 := subpath (currentBudTime, length(meristemPath[currentMeristemNumber])) of meristemPath[currentMeristemNumber];			
 		else:
 			sideSign := 1;
-			p1 := subpath (currentBudTime, 0) of p0;		
+			p1 := subpath (currentBudTime, 0) of meristemPath[currentMeristemNumber];		
 		fi;
 		t0 := length(p1);
 		t1 := arctime brScale of p1;
@@ -119,7 +118,7 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic
 					draw brPath;
 					draw p3;
 					draw p5;
-					draw p2;
+					%draw p2;
 				);
 			fi;
 		else:
@@ -133,13 +132,12 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic
 	elseif str @# = "leafB":
 		save t;
 		numeric t[];
-		p0 := meristemPath[currentMeristemNumber];
 		if brFlipped:
 			sideSign := -1;
-			p1 := subpath (currentBudTime, length(p0)) of p0;			
+			p1 := subpath (currentBudTime, length(meristemPath[currentMeristemNumber])) of meristemPath[currentMeristemNumber];			
 		else:
 			sideSign := 1;
-			p1 := subpath (currentBudTime, 0) of p0;		
+			p1 := subpath (currentBudTime, 0) of meristemPath[currentMeristemNumber];		
 		fi;
 		t0 := length(p1);
 		t1 := arctime brScale of p1;
@@ -155,7 +153,7 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic
 					draw brPath;
 					draw p3;
 					draw p5;
-					draw p2;
+					%draw p2;
 				);
 			fi;
 		else:
@@ -507,7 +505,11 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, minSize, maxSize) =
     forever:
         rv := rv - 2(brsResolution);
         candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, rv, brFlipped, false);
-        intersects := checkIfIntersects(candidateBranchPath);
+        if (length(candidateBranchPath) > 0):
+			intersects := checkIfIntersects(candidateBranchPath);
+		else:
+			intersects := true;
+		fi;
         exitif ((rv < minSize) or ((not intersects) and (length(candidateBranchPath) > 0)));
     endfor;
     if (not checkIfIntersects(makeBranchPath@#(brOrigin, brAngle, rv + (brsResolution), brFlipped, false))):
@@ -517,17 +519,18 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, minSize, maxSize) =
 enddef;
 
 vardef checkIfIntersects(expr brPath) =
-    save intersects, s, isInsideOutline;
-    boolean intersects, isInsideOutline;
+    save intersects, s;
+    boolean intersects;
     numeric s[];
     intersects := false;
     s0 := xpart(brPath firstIntersectionTimes branchOutline[meristemParentBranch[currentMeristemNumber]]) + 1/10;
-    s1 := 0;
     if s0 < 0:
         intersects := true;
     else:
         if cycle brPath:
             s1 := xpart(reverse(brPath) firstIntersectionTimes branchOutline[meristemParentBranch[currentMeristemNumber]]) + 1/10;
+        else:
+            s1 := 0;
         fi;
         if (arclength(subpath (0, s0) of brPath) > 1/3arclength(brPath))
             or (arclength(subpath (length(brPath) - s1, length(brPath)) of brPath) > 1/3arclength(brPath)):
@@ -547,12 +550,10 @@ vardef checkIfIntersects(expr brPath) =
         for i := 0 step 1 until branchNumber:
             exitif intersects;
             if (i <> meristemParentBranch[currentMeristemNumber]):
-                isInsideOutline :=
-                    (not ((xpart(bbCorners0) < xpart(branchOutlineLL[i])) and (xpart(bbCorners1) < xpart(branchOutlineLL[i]))))
+                if (not ((xpart(bbCorners0) < xpart(branchOutlineLL[i])) and (xpart(bbCorners1) < xpart(branchOutlineLL[i]))))
                     and (not ((xpart(bbCorners0) > xpart(branchOutlineUR[i])) and (xpart(bbCorners1) > xpart(branchOutlineUR[i]))))
                     and (not ((ypart(bbCorners0) < ypart(branchOutlineLL[i])) and (ypart(bbCorners1) < ypart(branchOutlineLL[i]))))
-                    and (not ((ypart(bbCorners0) > ypart(branchOutlineUR[i])) and (ypart(bbCorners1) > ypart(branchOutlineUR[i]))));
-                if isInsideOutline:
+                    and (not ((ypart(bbCorners0) > ypart(branchOutlineUR[i])) and (ypart(bbCorners1) > ypart(branchOutlineUR[i])))):
                     if (xpart(brPath intersectiontimes branchOutline[i]) >= 0):
                         intersects := true;
                     elseif (xpart(brPath intersectiontimes branchPath[i]) >= 0):
@@ -577,7 +578,7 @@ branchMeristemOrientation.curlA0 := 1;
 branchMeristem.curlA1 := reverse(subpath (1/4, length(branchTemplate.curlA) - 6) of branchTemplate.curlA);
 branchMeristemOrientation.curlA1 := -1;
 branchMeristemCount.curlA := 2;
-branchMinSize.curlA := 3mm;
+branchMinSize.curlA := 2mm;
 branchMaxSize.curlA := 2cm;
 stemVector.curlA := (0, 0);
 

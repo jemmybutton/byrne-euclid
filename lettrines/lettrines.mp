@@ -53,8 +53,8 @@ forever:
     picture lettrinePicture;
 
     if (lettrineLine = "plate"):
-        brIterations := 5;
-        lfIterations := 3;
+        brIterations := 4;
+        lfIterations := 2;
         berIterations := 1;
         scFac := 1.2;
         symMode := 1;
@@ -86,8 +86,8 @@ forever:
             draw (0, 0) withcolor (0, 1, 0);
         );
     else:
-        brIterations := 3;
-        lfIterations := 3;
+        brIterations := 2;
+        lfIterations := 2;
         berIterations := 1;
         scFac := 1;
         symMode := 0;
