@@ -55,7 +55,7 @@ vardef formNumbersString (expr n) =
 enddef;
 
 vardef shuffleNumbers (expr n) =
-save residualNumbers, updatedResidualNumbers, shuffledNumbers, randomPick, k;
+	save residualNumbers, updatedResidualNumbers, shuffledNumbers, randomPick, k;
     string residualNumbers, updatedResidualNumbers, shuffledNumbers;
     numeric randomPick, k;
     residualNumbers := formNumbersString(n);
@@ -88,76 +88,104 @@ enddef;
 %
 
 vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic) =
-	save brPath, p, t, sideSign, brPic;
+	save brPath, p, sideSign;
 	path brPath, p[];
-	picture brPic;
-	numeric t[];
-	brPic := image(
-		if str @# = "leafA":
-			p0 := meristemPath[currentMeristemNumber];
-			if brFlipped:
-				sideSign := -1;
-				p1 := subpath (currentBudTime, length(p0)) of p0;			
-			else:
-				sideSign := 1;
-				p1 := subpath (currentBudTime, 0) of p0;		
-			fi;
-			t0 := length(p1);
-			t1 := arctime brScale of p1;
-			t2 := arctime brScale*4/5 of p1;
-			if (t1 < t0) and (t2 > 0):
-				p2 := subpath (0, t1) of p1;
-				p3 := offsetPath(p2)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
-				p4 := subpath (0, t2) of p1;
-				p5 := offsetPath(p4)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
-				brPath := reverse(p3{((direction 0 of reverse (p3)) rotated (180-80*sideSign))}..reverse(p5)--cycle);
-				draw brPath;
-				if (makeWholePic):
-					draw p3;
-					draw p5;
-					draw p2;
-				fi;
-			else:
-				brPath := (0,0);
-				draw brPath;
-			fi;
-		elseif str @# = "leafB":
-			p0 := meristemPath[currentMeristemNumber];
-			if brFlipped:
-				sideSign := -1;
-				p1 := subpath (currentBudTime, length(p0)) of p0;			
-			else:
-				sideSign := 1;
-				p1 := subpath (currentBudTime, 0) of p0;		
-			fi;
-			t0 := length(p1);
-			t1 := arctime brScale of p1;
-			t2 := arctime brScale*4/5 of p1;
-			if (t1 < t0) and (t2 > 0):
-				p2 := subpath (0, t1) of p1;
-				p3 := offsetPath(p2)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
-				p4 := subpath (0, t2) of p1;
-				p5 := offsetPath(p4)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
-				brPath := reverse(p3{((direction 0 of reverse (p3)) rotated (180-110*sideSign))}..reverse(p5)--cycle);
-				draw brPath;
-				if (makeWholePic):
-					draw p3;
-					draw p5;
-					draw p2;
-				fi;
-			else:
-				brPath := (0,0);
-				draw brPath;
-			fi;
-		elseif str @# = "berryA":
-			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stVector@#);
-			draw brPath;
+	if makeWholePic:
+		save brPic;
+		picture brPic;
+	fi;
+	if str @# = "leafA":
+		save t;
+		numeric t[];
+		p0 := meristemPath[currentMeristemNumber];
+		if brFlipped:
+			sideSign := -1;
+			p1 := subpath (currentBudTime, length(p0)) of p0;			
 		else:
-			brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stVector@#);
-			draw brPath;
+			sideSign := 1;
+			p1 := subpath (currentBudTime, 0) of p0;		
 		fi;
-    );
-    brPic
+		t0 := length(p1);
+		t1 := arctime brScale of p1;
+		t2 := arctime brScale*4/5 of p1;
+		if (t1 < t0) and (t2 > 0):
+			p2 := subpath (0, t1) of p1;
+			p3 := offsetPath(p2)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
+			p4 := subpath (0, t2) of p1;
+			p5 := offsetPath(p4)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
+			brPath := reverse(p3{((direction 0 of reverse (p3)) rotated (180-80*sideSign))}..reverse(p5)--cycle);
+			if (makeWholePic):
+				brPic := image(
+					draw brPath;
+					draw p3;
+					draw p5;
+					draw p2;
+				);
+			fi;
+		else:
+			brPath := (0,0);
+			if (makeWholePic):
+				brPic := image(
+					draw brPath;
+				);
+			fi;
+		fi;
+	elseif str @# = "leafB":
+		save t;
+		numeric t[];
+		p0 := meristemPath[currentMeristemNumber];
+		if brFlipped:
+			sideSign := -1;
+			p1 := subpath (currentBudTime, length(p0)) of p0;			
+		else:
+			sideSign := 1;
+			p1 := subpath (currentBudTime, 0) of p0;		
+		fi;
+		t0 := length(p1);
+		t1 := arctime brScale of p1;
+		t2 := arctime brScale*4/5 of p1;
+		if (t1 < t0) and (t2 > 0):
+			p2 := subpath (0, t1) of p1;
+			p3 := offsetPath(p2)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
+			p4 := subpath (0, t2) of p1;
+			p5 := offsetPath(p4)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
+			brPath := reverse(p3{((direction 0 of reverse (p3)) rotated (180-110*sideSign))}..reverse(p5)--cycle);
+			if (makeWholePic):
+				brPic := image(
+					draw brPath;
+					draw p3;
+					draw p5;
+					draw p2;
+				);
+			fi;
+		else:
+			brPath := (0,0);
+			if (makeWholePic):
+				brPic := image(
+					draw brPath;
+				);
+			fi;
+		fi;
+	elseif str @# = "berryA":
+		brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stVector@#);
+		if (makeWholePic):
+			brPic := image(
+				draw brPath;
+			);
+		fi;	
+	else:
+		brPath := applyBranchTransform(branchTemplate@#, brOrigin, brAngle, brScale, brFlipped, stVector@#);
+		if (makeWholePic):
+			brPic := image(
+				draw brPath;
+			);
+		fi;	
+	fi;
+	if (makeWholePic):
+		brPic
+	else:
+		brPath
+	fi
 enddef;
 
 vardef applyBranchTransform (expr p, brOrigin, brAngle, brScale, brFlipped, brStem) =
@@ -199,6 +227,8 @@ vardef addBranch@#(expr brPath, brActive, brOrigin, brAngle, brScale, brFlipped,
 		branchElements[branchNumber + 1] := brPath;
     fi;
     branchOutline[branchNumber + 1] := pathOutline(brPathToStore, olThickness);
+    branchOutlineLL[branchNumber + 1] := llcorner(branchOutline[branchNumber + 1]);
+    branchOutlineUR[branchNumber + 1] := urcorner(branchOutline[branchNumber + 1]);
     branchActive[branchNumber + 1] := brActive;
     branchOrigin[branchNumber + 1] := brOrigin;
     branchAngle[branchNumber + 1] := brAngle;
@@ -250,8 +280,6 @@ vardef addBranchMeristem =
 enddef;
 
 vardef addSymBranches =
-    save brOrigin;
-    pair brOrigin;
     if symmetryMode = 1:
         addBranch.scantokens(branchType[branchNumber])(
             branchElements[branchNumber] rotated 180,
@@ -262,14 +290,13 @@ vardef addSymBranches =
             branchFlipped[branchNumber],
             false);
     elseif symmetryMode = 2:
-        brOrigin := branchOrigin[branchNumber];
         for i := -1 step 1 until 1:
             for j := -1 step 1 until 1:
                 if (i <> 0) or (j <> 0):
                     addBranch.scantokens(branchType[branchNumber])(
                         branchElements[branchNumber] shifted (i*tileWidth, j*tileHeight),
                         false,
-                        brOrigin shifted (i*tileWidth, j*tileHeight),
+                        branchOrigin[branchNumber] shifted (i*tileWidth, j*tileHeight),
                         branchAngle[branchNumber],
                         branchScale[branchNumber],
                         branchFlipped[branchNumber],
@@ -364,7 +391,7 @@ vardef checkIfBudsLeft@# =
 enddef;
 
 vardef sortBuds@#(expr budsList) =
-save pivot, i, preList, postList, nPre, nPost, isSorted, budValue, lastValue, rv;
+	save pivot, preList, postList, nPre, nPost, isSorted, budValue, lastValue, rv;
     numeric pivot, budValue, lastValue, nPre, nPost;
     string preList, postList, rv;
     boolean isSorted;
@@ -416,9 +443,9 @@ save pivot, i, preList, postList, nPre, nPost, isSorted, budValue, lastValue, rv
 enddef;
 
 vardef positionBranch@#(expr mrNumber) =
-    save brTemplate, mrTime, budTime, brAngle, brOrigin, brSizeUpperLimit, brMaxScale, brMaxScaleLoc, brFlipped, directionVector, currentMeristemNumber, currentBudTime;
+    save brTemplate, budTime, brAngle, brOrigin, brSizeUpperLimit, brMaxScale, brMaxScaleLoc, brFlipped, directionVector, currentMeristemNumber, currentBudTime;
     path brTemplate, brCandidatePath;
-    numeric mrTime, budTime, brAngle, brScale, brMaxScale, brMaxScaleLoc, currentMeristemNumber, currentBudTime;
+    numeric budTime, brAngle, brScale, brMaxScale, brMaxScaleLoc, currentMeristemNumber, currentBudTime;
     currentMeristemNumber := mrNumber;
     pair brOrigin, directionVector;
     boolean brFlipped;
@@ -433,28 +460,27 @@ vardef positionBranch@#(expr mrNumber) =
         for budTime = scantokens(sortBuds@#(meristemOrder[currentMeristemNumber])):
             brSizeUpperLimit := checkBud@#(budTime);
             if (brSizeUpperLimit >= brMinSize@#) and (brSizeUpperLimit > brMaxScale):
-                mrTime := arctime (mrResolution * budTime) of meristemPath[currentMeristemNumber];
-                currentBudTime := mrTime;
+                currentBudTime := arctime (mrResolution * budTime) of meristemPath[currentMeristemNumber];
                 if (arclength(meristemPath[currentMeristemNumber]) > 0):
                     directionVector := 1/2[
-                        direction (mrTime-1/100) of meristemPath[currentMeristemNumber],
-                        direction (mrTime+1/100) of meristemPath[currentMeristemNumber]];
+                        direction (currentBudTime-1/100) of meristemPath[currentMeristemNumber],
+                        direction (currentBudTime+1/100) of meristemPath[currentMeristemNumber]];
                     if (directionVector = (0, 0)):
                         directionVector := 1/2[
-                            direction (mrTime-101/100) of meristemPath[currentMeristemNumber],
-                            direction (mrTime+101/100) of meristemPath[currentMeristemNumber]];
+                            direction (currentBudTime-101/100) of meristemPath[currentMeristemNumber],
+                            direction (currentBudTime+101/100) of meristemPath[currentMeristemNumber]];
                     fi;
                     brAngle := 90 + angle(directionVector);
                 else:
                     brAngle := uniformdeviate(360);
                 fi;
-                brOrigin := point mrTime of meristemPath[currentMeristemNumber];
+                brOrigin := point currentBudTime of meristemPath[currentMeristemNumber];
                 brScale := findRightSize@#(
                     brFlipped,
                     brOrigin,
                     brAngle,
-                    meristemParentBranch[currentMeristemNumber],
-                    brMinSize@#, brSizeUpperLimit);
+                    brMinSize@#, 
+                    brSizeUpperLimit);
                 addBud@#(budTime, brScale, 1);
                 if brScale > brMaxScale:
                     addBranch@#(makeBranchPath@#(brOrigin, brAngle, brScale, brFlipped, true), true, brOrigin, brAngle, brScale, brFlipped, true);
@@ -473,67 +499,59 @@ vardef positionBranch@#(expr mrNumber) =
     fi;
 enddef;
 
-vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, brParent, minSize, maxSize) =
-    save s, rv, intersects, candidateBranchPath;
+vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, minSize, maxSize) =
+    save rv, intersects, candidateBranchPath;
     boolean intersects;
     path candidateBranchPath;
     rv := maxSize + 2(brsResolution);
     forever:
         rv := rv - 2(brsResolution);
-        candidateBranchPath := pathpart makeBranchPath@#(brOrigin, brAngle, rv, brFlipped, false);
-        intersects := checkIfIntersects(
-            candidateBranchPath,
-            brParent);
+        candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, rv, brFlipped, false);
+        intersects := checkIfIntersects(candidateBranchPath);
         exitif ((rv < minSize) or ((not intersects) and (length(candidateBranchPath) > 0)));
     endfor;
-    if (not checkIfIntersects(
-        pathpart makeBranchPath@#(brOrigin, brAngle, rv + (brsResolution), brFlipped, false),
-        brParent)):
+    if (not checkIfIntersects(makeBranchPath@#(brOrigin, brAngle, rv + (brsResolution), brFlipped, false))):
         rv := rv + (brsResolution);
     fi;
     rv
 enddef;
 
-vardef checkIfIntersects(expr brPath, brParent) =
-    save intersects, s, i, bbCorners, isInsideOutline;
+vardef checkIfIntersects(expr brPath) =
+    save intersects, s, isInsideOutline;
     boolean intersects, isInsideOutline;
-    numeric s[], i;
-    pair bbCorners[];
+    numeric s[];
     intersects := false;
-    i := brParent;
-    s0 := xpart(brPath firstIntersectionTimes branchOutline[i]) + 1/10;
+    s0 := xpart(brPath firstIntersectionTimes branchOutline[meristemParentBranch[currentMeristemNumber]]) + 1/10;
     s1 := 0;
     if s0 < 0:
         intersects := true;
     else:
         if cycle brPath:
-            s1 := xpart(reverse(brPath) firstIntersectionTimes branchOutline[i]) + 1/10;
+            s1 := xpart(reverse(brPath) firstIntersectionTimes branchOutline[meristemParentBranch[currentMeristemNumber]]) + 1/10;
         fi;
         if (arclength(subpath (0, s0) of brPath) > 1/3arclength(brPath))
             or (arclength(subpath (length(brPath) - s1, length(brPath)) of brPath) > 1/3arclength(brPath)):
             intersects := true;
         elseif xpart((subpath (s0, length(brPath) - s1) of brPath)
-                intersectiontimes branchOutline[i]) >= 0:
+                intersectiontimes branchOutline[meristemParentBranch[currentMeristemNumber]]) >= 0:
             intersects := true;
-        elseif xpart((subpath (1/10, length(brPath) - 1/10) of brPath) intersectiontimes branchPath[i]) > 0:
+        elseif xpart((subpath (1/10, length(brPath) - 1/10) of brPath) intersectiontimes branchPath[meristemParentBranch[currentMeristemNumber]]) > 0:
             intersects := true;
         fi;
     fi;
     if not intersects:
+		save bbCorners;
+		pair bbCorners[];
         bbCorners0 := llcorner(brPath);
         bbCorners1 := urcorner(brPath);
-        i := -1;
-        forever:
-            i := i + 1;
-            exitif (i > branchNumber) or intersects;
-            if (i <> brParent):
-                bbCorners2 := llcorner(branchOutline[i]);
-                bbCorners3 := urcorner(branchOutline[i]);
+        for i := 0 step 1 until branchNumber:
+            exitif intersects;
+            if (i <> meristemParentBranch[currentMeristemNumber]):
                 isInsideOutline :=
-                    (not ((xpart(bbCorners0) < xpart(bbCorners2)) and (xpart(bbCorners1) < xpart(bbCorners2))))
-                    and (not ((xpart(bbCorners0) > xpart(bbCorners3)) and (xpart(bbCorners1) > xpart(bbCorners3))))
-                    and (not ((ypart(bbCorners0) < ypart(bbCorners2)) and (ypart(bbCorners1) < ypart(bbCorners2))))
-                    and (not ((ypart(bbCorners0) > ypart(bbCorners3)) and (ypart(bbCorners1) > ypart(bbCorners3))));
+                    (not ((xpart(bbCorners0) < xpart(branchOutlineLL[i])) and (xpart(bbCorners1) < xpart(branchOutlineLL[i]))))
+                    and (not ((xpart(bbCorners0) > xpart(branchOutlineUR[i])) and (xpart(bbCorners1) > xpart(branchOutlineUR[i]))))
+                    and (not ((ypart(bbCorners0) < ypart(branchOutlineLL[i])) and (ypart(bbCorners1) < ypart(branchOutlineLL[i]))))
+                    and (not ((ypart(bbCorners0) > ypart(branchOutlineUR[i])) and (ypart(bbCorners1) > ypart(branchOutlineUR[i]))));
                 if isInsideOutline:
                     if (xpart(brPath intersectiontimes branchOutline[i]) >= 0):
                         intersects := true;
@@ -607,9 +625,6 @@ branchMaxSize.berryA := 7/6mm;
 stemVector.berryA := (-3/4, 1);
 
 branchMaxSize.common := 20cm; % to make meaningful in the future
-
-string branchTypesList;
-branchTypesList := "common, curlA, curlB, leafA, leafB, berryA";
 
 vardef branchPic(expr brNumber) =
     save brType, p, q, t, a, w;
@@ -701,7 +716,7 @@ vardef branchPic(expr brNumber) =
 			if branchFlipped[brNumber]:
 				a1 := a1 + 180;
 			fi;
-			draw branchOrigin[brNumber] {dir(a1)} .. pp3 withpen normalpen withcolor ornamentForegroundColor;
+			draw branchOrigin[brNumber] {dir(a1)} .. pp3 withpen thinpen withcolor ornamentForegroundColor;
 			fill p0 withcolor ornamentBackgroundColor;
 			draw sphere.c(w1) shifted pp2 withcolor ornamentForegroundColor;
 			fill (fullcircle scaled (1pt*ornamentScaleFactor)) shifted pp4 withcolor ornamentForegroundColor;
@@ -748,21 +763,20 @@ save pathToMakeBranch, numberOfParts, minSize;
 endgroup
 enddef;
 
+string branchTypesList;
+branchTypesList := "common, curlA, curlB, leafA, leafB, berryA";
+
+picture branchElements[];
+path branchPath[], branchOutline[], meristemPath[];
+pair branchOrigin[], branchOutlineLL[], branchOutlineUR[];
+string branchType[], meristemType[], meristemOrder[];
+numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[];
+boolean branchActive[], branchFlipped[];
+
 vardef produceOrnamentImage(expr seedPicture, ornScaleFactor, bgColor, fgColor, symMode, branchIterations, leafIterations, berryIterations) =
 save branchNumber, meristemNumber, symmetryMode, ornamentBackgroundColor, ornamentForegroundColor;
 save ornamentScaleFactor, ornamentImage;
-save mrResolution, olThickness, brsResolution, brMinSize, brMaxSize, stVector;
-
-save branchElements, branchPath, branchOutline, meristemPath, branchOrigin, branchType;
-save meristemType, meristemOrder, branchNumber, branchAngle, branchScale, meristemOrientation, meristemParentBranch;
-save branchActive, branchFlipped;
-	
-	picture branchElements[];
-	path branchPath[], branchOutline[], meristemPath[];
-	pair branchOrigin[];
-	string branchType[], meristemType[], meristemOrder[];
-	numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[];
-	boolean branchActive[], branchFlipped[];
+save mrResolution, olThickness, brsResolution, brMinSize, brMaxSize, stVector, meristemBuds;
 
     ornamentScaleFactor := ornScaleFactor;
 	mrResolution := meristemResolution * ornamentScaleFactor;
@@ -777,6 +791,10 @@ save branchActive, branchFlipped;
 			stVector.i := stemVector.i * ornamentScaleFactor;
 		fi;
     endfor;
+
+	forsuffixes i := scantokens(branchTypesList):
+		path meristemBuds.i[];
+	endfor;
 	
     color ornamentBackgroundColor, ornamentForegroundColor;
     ornamentForegroundColor := fgColor;
@@ -784,10 +802,6 @@ save branchActive, branchFlipped;
     branchNumber := -1;
     meristemNumber := -1;
     symmetryMode := symMode;
-
-    forsuffixes i := scantokens(branchTypesList):
-        path meristemBuds.i[];
-    endfor;
 
     picture ornamentImage;
     pictureToBranches(seedPicture);
@@ -821,7 +835,7 @@ save branchActive, branchFlipped;
 			fi;
         endfor;
     endfor;
-    
+
     image(
         for particularPath within seedPicture:
             if filled particularPath:
