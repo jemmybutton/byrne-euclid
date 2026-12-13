@@ -490,7 +490,9 @@ vardef positionBranch@#(expr mrNumber) =
         meristemOrder[currentMeristemNumber] := sortBuds@#(meristemOrder[currentMeristemNumber]);
         if (brMaxScale >= brMinSize@#):
             toNextBranch;
-            addBud.common(brMaxScaleLocTime, 0, 5);
+            forsuffixes bt := scantokens(branchTypesList): % suppress meristem for all types of branches
+				addBud.bt(brMaxScaleLocTime, 0, 5);
+            endfor;
             addBranchMeristem;
             addSymBranches;
         fi;
@@ -512,7 +514,7 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, minSize, maxSize) =
 		fi;
         exitif ((rv < minSize) or ((not intersects) and (length(candidateBranchPath) > 0)));
     endfor;
-    if (not checkIfIntersects(makeBranchPath@#(brOrigin, brAngle, rv + (brsResolution), brFlipped, false))):
+    if (not checkIfIntersects(makeBranchPath@#(brOrigin, brAngle, rv + brsResolution, brFlipped, false))):
         rv := rv + (brsResolution);
     fi;
     rv
@@ -578,7 +580,7 @@ branchMeristemOrientation.curlA0 := 1;
 branchMeristem.curlA1 := reverse(subpath (1/4, length(branchTemplate.curlA) - 6) of branchTemplate.curlA);
 branchMeristemOrientation.curlA1 := -1;
 branchMeristemCount.curlA := 2;
-branchMinSize.curlA := 2mm;
+branchMinSize.curlA := 5/2mm;
 branchMaxSize.curlA := 2cm;
 stemVector.curlA := (0, 0);
 
@@ -602,8 +604,8 @@ pair stemVector.leafA;
 %branchTemplate.leafA := (0, 0){dir(90)} .. (subpath (2, 7) of (fullcircle scaled 2/3) shifted (-3/4, 2/3)) .. {dir(-90)} cycle;
 %branchTemplate.leafA := branchTemplate.leafA rotated 15;
 branchMeristemCount.leafA := 0;
-branchMinSize.leafA := 1/6mm;
-branchMaxSize.leafA := 2/5cm;
+branchMinSize.leafA := 2mm;
+branchMaxSize.leafA := 5mm;
 stemVector.leafA := (0, 0);
 
 path branchTemplate.leafB;
@@ -612,8 +614,8 @@ pair stemVector.leafB;
 %branchTemplate.leafB := (0, 0){dir(90)} .. (subpath (2, 5) of (fullcircle scaled 3/4) shifted (-4/5, 3/4)){dir(60)} .. {dir(-90)} cycle;
 %branchTemplate.leafB := branchTemplate.leafB rotated 15;
 branchMeristemCount.leafB := 0;
-branchMinSize.leafB := 1/6mm;
-branchMaxSize.leafB := 2/5cm;
+branchMinSize.leafB := 2mm;
+branchMaxSize.leafB := 5mm;
 stemVector.leafB := (0, 0);
 
 path branchTemplate.berryA;
