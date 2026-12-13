@@ -108,17 +108,14 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic
 		t1 := arctime brScale of p1;
 		t2 := arctime brScale*4/5 of p1;
 		if (t1 < t0) and (t2 > 0):
-			p2 := subpath (0, t1) of p1;
-			p3 := offsetPath(p2)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
-			p4 := subpath (0, t2) of p1;
-			p5 := offsetPath(p4)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
-			brPath := reverse(p3{((direction 0 of reverse (p3)) rotated (180-80*sideSign))}..reverse(p5)--cycle);
+			p2 := offsetPath(subpath (0, t1) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
+			p3 := offsetPath(subpath (0, t2) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
+			brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-110*sideSign))}..reverse(p3)--cycle);
 			if (makeWholePic):
 				brPic := image(
 					draw brPath;
+					draw p2;
 					draw p3;
-					draw p5;
-					%draw p2;
 				);
 			fi;
 		else:
@@ -143,17 +140,14 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic
 		t1 := arctime brScale of p1;
 		t2 := arctime brScale*4/5 of p1;
 		if (t1 < t0) and (t2 > 0):
-			p2 := subpath (0, t1) of p1;
-			p3 := offsetPath(p2)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
-			p4 := subpath (0, t2) of p1;
-			p5 := offsetPath(p4)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
-			brPath := reverse(p3{((direction 0 of reverse (p3)) rotated (180-110*sideSign))}..reverse(p5)--cycle);
+			p2 := offsetPath(subpath (0, t1) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
+			p3 := offsetPath(subpath (0, t2) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
+			brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-110*sideSign))}..reverse(p3)--cycle);
 			if (makeWholePic):
 				brPic := image(
 					draw brPath;
+					draw p2;
 					draw p3;
-					draw p5;
-					%draw p2;
 				);
 			fi;
 		else:
@@ -187,24 +181,18 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brScale, brFlipped, makeWholePic
 enddef;
 
 vardef applyBranchTransform (expr p, brOrigin, brAngle, brScale, brFlipped, brStem) =
-    save somePath, someStem;
+    save somePath;
     path somePath;
-    pair someStem;
-    if brFlipped:
-        somePath := p yscaled -1;
+    if brFlipped: % there was a check for if brScale is > 0, not sure why, but just in case
         if cycle p:
-            somePath := reverse somePath;
+            somePath := (reverse (p) shifted brStem) yscaled -1;
+        else:
+	        somePath := (p shifted brStem) yscaled -1;
         fi;
-        someStem := brStem yscaled -1;
     else:
-        somePath := p;
-        someStem := brStem;
+        somePath := p shifted brStem;
     fi;
-    if brScale > 0:
-        somePath := somePath scaled (brScale);
-    fi;
-    somePath := somePath shifted someStem;
-    (somePath rotated brAngle) shifted brOrigin
+    ((somePath scaled brScale) rotated brAngle) shifted brOrigin
 enddef;
 
 vardef addBranch@#(expr brPath, brActive, brOrigin, brAngle, brScale, brFlipped, postpone) =
@@ -625,7 +613,7 @@ branchTemplate.berryA := fullcircle shifted(-1/2, 0);
 branchMeristemCount.berryA := 0;
 branchMinSize.berryA := 1mm;
 branchMaxSize.berryA := 7/6mm;
-stemVector.berryA := (-3/4, 1);
+stemVector.berryA := (-2/10, 4/10);
 
 branchMaxSize.common := 20cm; % to make meaningful in the future
 
