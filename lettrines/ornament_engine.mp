@@ -35,7 +35,6 @@ numeric tileWidth, tileHeight;
 tileWidth := 25mm;
 tileHeight := 25mm;
 
-
 %
 % Functions of general use
 %
@@ -491,19 +490,19 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, minSize, maxSize) =
     save rv, intersects, candidateBranchPath;
     boolean intersects;
     path candidateBranchPath;
-    rv := maxSize + 2(brsResolution);
-    forever:
-        rv := rv - 2(brsResolution);
-        candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, rv, brFlipped, false);
+    for i := maxSize + 2(brsResolution) step -2(brsResolution) until 0:
+        candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, i, brFlipped, false);
         if (length(candidateBranchPath) > 0):
 			intersects := checkIfIntersects(candidateBranchPath);
 		else:
 			intersects := true;
 		fi;
-        exitif ((rv < minSize) or ((not intersects) and (length(candidateBranchPath) > 0)));
+		if (i < minSize): rv := 0; fi;
+		if (not intersects): rv := i; fi;
+        exitif (i < minSize) or (not intersects);
     endfor;
     if (not checkIfIntersects(makeBranchPath@#(brOrigin, brAngle, rv + brsResolution, brFlipped, false))):
-        rv := rv + (brsResolution);
+        rv := rv + brsResolution;
     fi;
     rv
 enddef;
