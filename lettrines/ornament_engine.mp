@@ -196,8 +196,10 @@ vardef addBranch@#(expr brPath, brActive, brOrigin, brAngle, brScale, brFlipped,
 		branchElements[branchNumber + 1] := brPath;
     fi;
     branchOutline[branchNumber + 1] := pathOutline(brPathToStore, olThickness);
-    branchOutlineLL[branchNumber + 1] := llcorner(branchOutline[branchNumber + 1]);
-    branchOutlineUR[branchNumber + 1] := urcorner(branchOutline[branchNumber + 1]);
+    branchOutlineLLx[branchNumber + 1] := xpart(llcorner(branchOutline[branchNumber + 1]));
+    branchOutlineLLy[branchNumber + 1] := ypart(llcorner(branchOutline[branchNumber + 1]));
+    branchOutlineURx[branchNumber + 1] := xpart(urcorner(branchOutline[branchNumber + 1]));
+    branchOutlineURy[branchNumber + 1] := ypart(urcorner(branchOutline[branchNumber + 1]));
     branchActive[branchNumber + 1] := brActive;
     branchOrigin[branchNumber + 1] := brOrigin;
     branchAngle[branchNumber + 1] := brAngle;
@@ -518,19 +520,22 @@ vardef checkIfIntersects(expr brPath) =
         bbCorners0 := llcorner(brPath);
         bbCorners1 := urcorner(brPath);
         for i := 0 step 1 until branchNumber:
-            exitif intersects;
-            if (i <> meristemParentBranch[currentMeristemNumber]):
-                if (not ((xpart(bbCorners0) < xpart(branchOutlineLL[i])) and (xpart(bbCorners1) < xpart(branchOutlineLL[i]))))
-                    and (not ((xpart(bbCorners0) > xpart(branchOutlineUR[i])) and (xpart(bbCorners1) > xpart(branchOutlineUR[i]))))
-                    and (not ((ypart(bbCorners0) < ypart(branchOutlineLL[i])) and (ypart(bbCorners1) < ypart(branchOutlineLL[i]))))
-                    and (not ((ypart(bbCorners0) > ypart(branchOutlineUR[i])) and (ypart(bbCorners1) > ypart(branchOutlineUR[i])))):
-                    if (xpart(brPath intersectiontimes branchOutline[i]) >= 0):
-                        intersects := true;
-                    elseif (xpart(brPath intersectiontimes branchPath[i]) >= 0):
-                        intersects := true;
-                    fi;
+            if (i <> meristemParentBranch[currentMeristemNumber]): % it's faster when nested
+                if 	(not ((xpart(bbCorners1) < branchOutlineLLx[i]))):
+                    if (not ((xpart(bbCorners0) > branchOutlineURx[i]))):
+						if (not ((ypart(bbCorners1) < branchOutlineLLy[i]))):
+							if (not ((ypart(bbCorners0) > branchOutlineURy[i]))):
+								if (xpart(brPath intersectiontimes branchOutline[i]) >= 0):
+									intersects := true;
+								elseif (xpart(brPath intersectiontimes branchPath[i]) >= 0):
+									intersects := true;
+								fi;
+							fi;
+						fi;
+					fi;
                 fi;
             fi;
+            exitif intersects;
         endfor;
     fi;
     intersects
@@ -651,7 +656,7 @@ vardef branchPic(expr brNumber) =
 						if branchFlipped[brNumber]:
 							a4 := a4 + 180;
 						fi;
-						a5 := angle(direction 0 of reverse(q1));
+						a5 := angle(direction 1/10 of reverse(q1));
 						a6 := a5-a4;
 						w2 := abs(pp4-pp5);
 						w2 := w2 * sind(a6);
@@ -750,7 +755,8 @@ endfor;
 
 picture branchElements[];
 path branchPath[], branchOutline[], meristemPath[];
-pair branchOrigin[], branchOutlineLL[], branchOutlineUR[];
+pair branchOrigin[];
+numeric branchOutlineLLx[], branchOutlineURx[], branchOutlineLLy[], branchOutlineURy[];
 string branchType[], meristemType[], meristemOrder[];
 numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[];
 boolean branchActive[], branchFlipped[];
@@ -823,7 +829,7 @@ save mrResolution, olThickness, brsResolution, brMinSize, brMaxSize, meristemBud
 			fi;
         endfor;
     endfor;
-
+    
     image(
         for particularPath within seedPicture:
             if filled particularPath:
