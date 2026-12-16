@@ -19,8 +19,7 @@ input ornament_engine;
 
 outputformat := "eps";
 
-color lettrineBGcolor, lettrineFGcolor;
-lettrineBGcolor := white;
+color lettrineFGcolor;
 lettrineFGcolor := black;
 
 string lettrinesFile, lettrineLine, lettrineSymbol[];
@@ -87,18 +86,18 @@ forever:
     else:
         brIterations := 2;
         lfIterations := 2;
-        berIterations := 1;
+        berIterations := 2;
         scFac := 1;
         symMode := 0;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
             closefrom("lettrine_" & lettrineLine & ".mp");
-            fill givenOutline0 withcolor (0,0,0);
-            draw givenOutline0 withcolor (1,0,0);
-            draw subpath (0,1) of givenOutline1 withcolor (1,1,0);
-            draw subpath (1,2) of givenOutline1 withcolor (1,1,0);
-            draw subpath (2,3) of givenOutline1 withcolor (1,1,0);
-            draw subpath (3,4) of givenOutline1 withcolor (1,1,0);
+            %fill givenOutline0 withcolor (0,0,0);
+            %draw givenOutline0 withcolor (1,0,0);
+            draw subpath (0,1) of givenOutline0 withcolor (1,1,0);
+            draw subpath (1,2) of givenOutline0 withcolor (1,1,0);
+            draw subpath (2,3) of givenOutline0 withcolor (1,1,0);
+            draw subpath (3,4) of givenOutline0 withcolor (1,1,0);
             for i := 2 step 1 until totalLines:
                 draw givenOutline[i] withcolor (1,1,0);
                 if cycle givenOutline[i]:
@@ -111,10 +110,13 @@ forever:
             endfor;
         );
     fi;
-
-    writeOutPicture(lettrineLine & decimal(lettrineCount - 1) & ".mps",
-        produceOrnamentImage(lettrinePicture, scFac, lettrineBGcolor, lettrineFGcolor, symMode, brIterations, lfIterations, berIterations)
-        );
+	currentLetter := image(
+		draw produceOrnamentImage(lettrinePicture, scFac, lettrineFGcolor, symMode, brIterations, lfIterations, berIterations);
+		if (lettrineLine <> "plate") and (lettrineLine <> "tile"):
+			draw givenOutline0 withpen thickpen withcolor lettrineFGcolor;
+		fi;
+	);
+    writeOutPicture(lettrineLine & decimal(lettrineCount - 1) & ".mps", currentLetter);
 
 endfor;
 end
