@@ -106,8 +106,8 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 		fi;
 		t0 := length(p1);
 		t1 := arctime brScale of p1;
-		t2 := arctime brScale*4/5 of p1;
-		if (t1 < t0) and (t2 > 0):
+		if (t1 <= t0) and (arclength(p1) >= brScale):
+			t2 := arctime brScale*4/5 of p1;
 			p2 := offsetPath(subpath (0, t1) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
 			p3 := offsetPath(subpath (0, t2) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
 			brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-110*sideSign))}..reverse(p3)--cycle);
@@ -117,6 +117,7 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 						draw brPath;
 						draw p2;
 						draw p3;
+						draw p1;
 					);
 				fi;
 			else:
@@ -148,8 +149,8 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 		fi;
 		t0 := length(p1);
 		t1 := arctime brScale of p1;
-		t2 := arctime brScale*4/5 of p1;
-		if (t1 < t0) and (t2 > 0):
+		if (t1 <= t0) and (arclength(p1) >= brScale):
+			t2 := arctime brScale*4/5 of p1;
 			p2 := offsetPath(subpath (0, t1) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/2));
 			p3 := offsetPath(subpath (0, t2) of p1)(sideSign*(0pt + (offsetPathLength**2)*brScale*1/7));
 			brPath := reverse(p2{((direction 0 of reverse (p2)) rotated (180-110*sideSign))}..reverse(p3)--cycle);
@@ -159,6 +160,7 @@ vardef makeBranchPath@#(expr brOrigin, brAngle, brBudTime, scaleNumber, brFlippe
 						draw brPath;
 						draw p2;
 						draw p3;
+						draw p1;
 					);
 				fi;
 			else:
@@ -231,6 +233,7 @@ vardef addBranch@#(expr brPath, brActive, brOrigin, brAngle, brScale, brFlipped,
 		branchElements[branchNumber + 1] := brPath;
     fi;
     branchOutline[branchNumber + 1] := pathOutline(brPathToStore, olThickness);
+    branchOutlineAndBranchItself[branchNumber + 1] := pathOutline(brPathToStore, olThickness) -- brPathToStore;
     branchOutlineLLx[branchNumber + 1] := xpart(llcorner(branchOutline[branchNumber + 1]));
     branchOutlineLLy[branchNumber + 1] := ypart(llcorner(branchOutline[branchNumber + 1]));
     branchOutlineURx[branchNumber + 1] := xpart(urcorner(branchOutline[branchNumber + 1]));
@@ -468,7 +471,6 @@ vardef positionBranch@#(expr mrNumber) =
 				brAngle := uniformdeviate(360);
 			fi;
 			brOrigin := point currentBudTime of meristemPath[currentMeristemNumber];
-			%draw branchOutline[meristemParentBranch[currentMeristemNumber]] withcolor red;
 			brScale := findRightSize@#(
 				brFlipped,
 				brOrigin,
@@ -542,7 +544,7 @@ vardef checkIfIntersects(expr brPath) =
 				if (not ((xpart(bbCorners0) > branchOutlineURx[i]))):
 					if (not ((ypart(bbCorners1) < branchOutlineLLy[i]))):
 						if (not ((ypart(bbCorners0) > branchOutlineURy[i]))):
-							if (xpart(brPath intersectiontimes branchOutline[i]) >= 0): % there was also a check for intersection brPath[i] before
+							if (xpart(brPath intersectiontimes branchOutlineAndBranchItself[i]) >= 0): % there was also a check for intersection brPath[i] before
 								intersects := true;
 							fi;
 						fi;
@@ -561,9 +563,9 @@ path branchTemplate.curlA, branchMeristem.curlA[];
 numeric branchMeristemOrientation.curlA[],branchMeristemCount.curlA, branchMaxSize.curlA;
 branchTemplate.curlA := ((1/2,0) for a := 60 step 30 until 360: .. (cosd(a), sind(a)) scaled 1/2(1-a/360) endfor) shifted (-1/2, 0);
 branchTemplate.curlA := branchTemplate.curlA rotated 0;
-branchMeristem.curlA0 := subpath (1/4, length(branchTemplate.curlA) - 2) of branchTemplate.curlA;
+branchMeristem.curlA0 := subpath (1/4, length(branchTemplate.curlA) - 3) of branchTemplate.curlA;
 branchMeristemOrientation.curlA0 := 1;
-branchMeristem.curlA1 := reverse(subpath (1/4, length(branchTemplate.curlA) - 6) of branchTemplate.curlA);
+branchMeristem.curlA1 := reverse(subpath (1/4, length(branchTemplate.curlA) - 8) of branchTemplate.curlA);
 branchMeristemOrientation.curlA1 := -1;
 branchMeristemCount.curlA := 2;
 branchMinSize.curlA := 5/2mm;
@@ -573,26 +575,22 @@ path branchTemplate.curlB, branchMeristem.curlB[];
 numeric branchMeristemOrientation.curlB[], branchMeristemCount.curlB, branchMaxSize.curlB;
 branchTemplate.curlB := ((1/2,0) for a := 60 step 30 until 600: .. (cosd(a), sind(a)) scaled 1/2(1-a/540) endfor) shifted (-1/2, 0);
 branchTemplate.curlB := branchTemplate.curlB rotated 0;
-branchMeristem.curlB0 := subpath (1/4, length(branchTemplate.curlB) - 4) of branchTemplate.curlB;
+branchMeristem.curlB0 := subpath (1/4, length(branchTemplate.curlB) - 6) of branchTemplate.curlB;
 branchMeristemOrientation.curlB0 := 1;
-branchMeristem.curlB1 := reverse(subpath (1/4, length(branchTemplate.curlB) - 8) of branchTemplate.curlB);
+branchMeristem.curlB1 := reverse(subpath (1/4, length(branchTemplate.curlB) - 10) of branchTemplate.curlB);
 branchMeristemOrientation.curlB1 := -1;
 branchMeristemCount.curlB := 2;
-branchMinSize.curlB := 3mm;
+branchMinSize.curlB := 5/2mm;
 branchMaxSize.curlB := 2cm;
 
 path branchTemplate.leafA;
 numeric branchMeristemCount.leafA, branchMinSize.leafA, branchMaxSize.leafA;
-%branchTemplate.leafA := (0, 0){dir(90)} .. (subpath (2, 7) of (fullcircle scaled 2/3) shifted (-3/4, 2/3)) .. {dir(-90)} cycle;
-%branchTemplate.leafA := branchTemplate.leafA rotated 15;
 branchMeristemCount.leafA := 0;
 branchMinSize.leafA := 2mm;
 branchMaxSize.leafA := 5mm;
 
 path branchTemplate.leafB;
 numeric branchMeristemCount.leafB, branchMinSize.leafB, branchMaxSize.leafB;
-%branchTemplate.leafB := (0, 0){dir(90)} .. (subpath (2, 5) of (fullcircle scaled 3/4) shifted (-4/5, 3/4)){dir(60)} .. {dir(-90)} cycle;
-%branchTemplate.leafB := branchTemplate.leafB rotated 15;
 branchMeristemCount.leafB := 0;
 branchMinSize.leafB := 2mm;
 branchMaxSize.leafB := 5mm;
@@ -767,7 +765,7 @@ endfor;
 
 
 picture branchElements[];
-path branchPath[], branchOutline[], meristemPath[];
+path branchPath[], branchOutline[], branchOutlineAndBranchItself[], meristemPath[];
 pair branchOrigin[];
 numeric branchOutlineLLx[], branchOutlineURx[], branchOutlineLLy[], branchOutlineURy[];
 string branchType[], meristemType[], meristemOrder[];
@@ -780,6 +778,7 @@ save ornamentScaleFactor, ornamentImage;
 save mrResolution, olThickness, brsResolution, brMinSize, brMaxSize, meristemBuds;
 
     ornamentScaleFactor := ornScaleFactor;
+    
 	mrResolution := meristemResolution * ornamentScaleFactor;
 	olThickness := outlineThickness * ornamentScaleFactor;
 	brsResolution := branchSizeResolution * ornamentScaleFactor;
