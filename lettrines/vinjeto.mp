@@ -1,4 +1,4 @@
-%    ornament_engine 0.2.1a
+%    vinjeto 0.2.2
 %    MetaPost ornaments generator
 %    Copyright 2026 Sergey Slyusarev
 %
@@ -19,7 +19,13 @@
 % This thing now relies on fiziko
 %
 
-input fiziko;
+if not known fizikoLoaded:
+	input fiziko;
+else:
+	if not fizikoLoaded:
+		input fiziko;
+	fi;
+fi;
 
 %
 % Some global variables
@@ -688,11 +694,21 @@ vardef branchPic(expr brNumber) =
 						pp5 := point 0 of reverse(q1);
 						w1 := (shadingDensity/2);
 						w1 := w1 * abs(sind(a3 - a0));
-						a4 := angle(direction ypart(pp0) of p1);
+						pp4 := (direction ypart(pp0) of p1);
+						pp5 := direction 0 of reverse(q1);
+						if abs(pp4) > 0:
+							a4 := angle(pp4);
+						else:
+							a4 := (angle(point 1 of p1) - (point 0 of p1));
+						fi;
 						if branchFlipped[brNumber]:
 							a4 := a4 + 180;
 						fi;
-						a5 := angle(direction 1/10 of reverse(q1));
+						if abs(pp5) > 0:
+							a5 := angle(pp5);
+						else:
+							a5 := angle((point 1 of reverse(q1))-(point 0 of reverse(q1)));
+						fi;
 						a6 := a5-a4;
 						w2 := abs(pp4-pp5);
 						w2 := w2 * sind(a6);
@@ -733,9 +749,9 @@ enddef;
 
 def pictureToBranches (expr seedPicture) =
 begingroup
-save pathToMakeBranch, numberOfParts, minSize;
+save pathToMakeBranch, numberOfParts, minSize, t;
     path pathToMakeBranch[];
-    numeric numberOfParts, minSize;
+    numeric numberOfParts, minSize, t;
     minSize := 10mrResolution;
     for particularPath within seedPicture:
         if not filled particularPath:
@@ -748,11 +764,11 @@ save pathToMakeBranch, numberOfParts, minSize;
             if (numberOfParts = 0):
                 numberOfParts := 1;
             fi;
+            pathToMakeBranch2 := pathToMakeBranch0;
             for i := 1 step 1 until numberOfParts:
-                pathToMakeBranch1 := subpath (
-                    (arctime ((i - 1) * arclength(pathToMakeBranch0)/numberOfParts) of pathToMakeBranch0),
-                    (arctime (i * arclength(pathToMakeBranch0)/numberOfParts) of pathToMakeBranch0)
-                    ) of pathToMakeBranch0;
+				t := (arctime (arclength(pathToMakeBranch0)/numberOfParts) of pathToMakeBranch2); 
+                pathToMakeBranch1 := subpath (0, t) of pathToMakeBranch2; % if done in one step, it causes arithmetic overflow with very long paths
+                pathToMakeBranch2 := subpath (t, length(pathToMakeBranch2)) of pathToMakeBranch2;
                 addBranch.generic(pathToMakeBranch1, redpart(colorpart particularPath) = 1, (0, 0), 0, 1, false, false);
                 if (greenpart(colorpart particularPath) = 1):
                     addMeristem (pathToMakeBranch1, 1, 1, branchNumber);
@@ -797,7 +813,7 @@ path branchPath[], branchOutline[], branchOutlineAndBranchItself[], meristemPath
 pair branchOrigin[];
 numeric branchOutlineLLx[], branchOutlineURx[], branchOutlineLLy[], branchOutlineURy[];
 string branchType[], meristemType[], meristemOrder[];
-numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[], branchParent[];
+numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[], branchParent[], branchParentMeristem[];
 boolean branchActive[], branchFlipped[];
 
 vardef produceOrnamentImage(expr seedPicture, ornScaleFactor, fgColor, symMode, branchIterations, leafIterations, berryIterations) =
