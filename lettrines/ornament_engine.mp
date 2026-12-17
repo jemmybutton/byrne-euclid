@@ -243,6 +243,16 @@ vardef addBranch@#(expr brPath, brActive, brOrigin, brAngle, brScale, brFlipped,
     branchAngle[branchNumber + 1] := brAngle;
     branchScale[branchNumber + 1] := brScale;
     branchFlipped[branchNumber + 1] := brFlipped;
+    if known currentMeristemNumber:
+		branchParent[branchNumber + 1] := meristemParentBranch[currentMeristemNumber];
+	else:
+		branchParent[branchNumber + 1] := -1;
+    fi;
+    if known currentMeristemNumber:
+		branchParentMeristem[branchNumber + 1] := meristemSegment[currentMeristemNumber];
+	else:
+		branchParentMeristem[branchNumber + 1] := -1;
+    fi;
     if not postpone:
         toNextBranch;
     fi;
@@ -252,10 +262,11 @@ vardef toNextBranch =
     branchNumber := branchNumber + 1;
 enddef;
 
-vardef addMeristem@#(expr mrPath, mrOrientation, mrParentBranch) =
+vardef addMeristem@#(expr mrPath, mrOrientation, mrSegment, mrParentBranch) =
     meristemNumber := meristemNumber + 1;
     meristemPath[meristemNumber] := mrPath;
     meristemOrientation[meristemNumber] := mrOrientation;
+    meristemSegment[meristemNumber] := mrSegment;
     meristemParentBranch[meristemNumber] := mrParentBranch;
     meristemOrder[meristemNumber] := shuffleNumbers(floor(arclength(meristemPath[meristemNumber])/mrResolution));
     if (length(str @#) > 0):
@@ -266,11 +277,12 @@ vardef addMeristem@#(expr mrPath, mrOrientation, mrParentBranch) =
 enddef;
 
 vardef addBranchMeristem@# =
-    save mrOrientation, mrPath;
+    save mrOrientation, mrSegment, mrPath;
     path mrPath;
     numeric mrOrientation;
     for i := 0 step 1 until branchMeristemCount.scantokens(branchType[branchNumber]) - 1:
         mrOrientation := branchMeristemOrientation.scantokens(branchType[branchNumber])[i];
+        mrSegment := branchMeristemSegment.scantokens(branchType[branchNumber])[i];
         mrPath := branchMeristem.scantokens(branchType[branchNumber])[i];
         if branchFlipped[branchNumber]:
             mrOrientation := -mrOrientation;
@@ -284,6 +296,7 @@ vardef addBranchMeristem@# =
                 rotated branchAngle[branchNumber])
                 shifted branchOrigin[branchNumber],
             mrOrientation,
+            mrSegment,
             branchNumber);
     endfor;
 enddef;
@@ -509,7 +522,7 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, brBudTime, maxSize) =
 		if (i < branchNSizes@#):
 			candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, brBudTime, i, brFlipped, false);
 			if (length(candidateBranchPath) > 0):
-				intersects := checkIfIntersects(candidateBranchPath);
+				intersects := checkIfIntersects(candidateBranchPath, brFlipped);
 			else:
 				intersects := true;
 			fi;
@@ -523,7 +536,7 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, brBudTime, maxSize) =
     if (rv > 1) and (rv < branchNSizes@# + 1):
 		candidateBranchPath := makeBranchPath@#(brOrigin, brAngle, brBudTime, rv - 1, brFlipped, false);
 		if (length(candidateBranchPath) > 0):
-			if (not checkIfIntersects(candidateBranchPath)):
+			if (not checkIfIntersects(candidateBranchPath, brFlipped)):
 				rv := rv - 1;
 			fi;
 		fi;
@@ -531,7 +544,7 @@ vardef findRightSize@#(expr brFlipped, brOrigin, brAngle, brBudTime, maxSize) =
     rv
 enddef;
 
-vardef checkIfIntersects(expr brPath) =
+vardef checkIfIntersects(expr brPath, brFlipped) =
     save intersects, bbCorners;
 	pair bbCorners[];
     boolean intersects;
@@ -539,13 +552,17 @@ vardef checkIfIntersects(expr brPath) =
 	bbCorners0 := llcorner(brPath);
 	bbCorners1 := urcorner(brPath);
 	for i := 0 step 1 until branchNumber:
-		if (i <> meristemParentBranch[currentMeristemNumber]): % it's faster when nested
-			if 	(not ((xpart(bbCorners1) < branchOutlineLLx[i]))):
-				if (not ((xpart(bbCorners0) > branchOutlineURx[i]))):
-					if (not ((ypart(bbCorners1) < branchOutlineLLy[i]))):
-						if (not ((ypart(bbCorners0) > branchOutlineURy[i]))):
-							if (xpart(brPath intersectiontimes branchOutlineAndBranchItself[i]) >= 0): % there was also a check for intersection brPath[i] before
-								intersects := true;
+		if not ((branchParent[i] = meristemParentBranch[currentMeristemNumber]) 
+			and (branchFlipped[i] <> brFlipped)
+			and (branchParentMeristem[i] = meristemSegment[currentMeristemNumber])):
+			if (i <> meristemParentBranch[currentMeristemNumber]): % it's faster when nested
+				if 	(not ((xpart(bbCorners1) < branchOutlineLLx[i]))):
+					if (not ((xpart(bbCorners0) > branchOutlineURx[i]))):
+						if (not ((ypart(bbCorners1) < branchOutlineLLy[i]))):
+							if (not ((ypart(bbCorners0) > branchOutlineURy[i]))):
+								if (xpart(brPath intersectiontimes branchOutlineAndBranchItself[i]) >= 0): % there was also a check for intersection brPath[i] before
+									intersects := true;
+								fi;
 							fi;
 						fi;
 					fi;
@@ -560,26 +577,33 @@ enddef;
 % Every type of branches is described here
 
 path branchTemplate.curlA, branchMeristem.curlA[];
-numeric branchMeristemOrientation.curlA[],branchMeristemCount.curlA, branchMaxSize.curlA;
+numeric branchMeristemOrientation.curlA[], branchMeristemSegment.curlA[], branchMeristemCount.curlA, branchMaxSize.curlA;
 branchTemplate.curlA := ((1/2,0) for a := 60 step 30 until 360: .. (cosd(a), sind(a)) scaled 1/2(1-a/360) endfor) shifted (-1/2, 0);
 branchTemplate.curlA := branchTemplate.curlA rotated 0;
-branchMeristem.curlA0 := subpath (1/4, length(branchTemplate.curlA) - 3) of branchTemplate.curlA;
+branchMeristem.curlA0 := subpath (1/8, length(branchTemplate.curlA) - 4) of branchTemplate.curlA;
 branchMeristemOrientation.curlA0 := 1;
-branchMeristem.curlA1 := reverse(subpath (1/4, length(branchTemplate.curlA) - 8) of branchTemplate.curlA);
+branchMeristemSegment.curlA0 := 1;
+branchMeristem.curlA1 := reverse(subpath (1/4, length(branchTemplate.curlA) - 6) of branchTemplate.curlA);
 branchMeristemOrientation.curlA1 := -1;
+branchMeristemSegment.curlA1 := 1;
 branchMeristemCount.curlA := 2;
 branchMinSize.curlA := 5/2mm;
 branchMaxSize.curlA := 2cm;
 
 path branchTemplate.curlB, branchMeristem.curlB[];
-numeric branchMeristemOrientation.curlB[], branchMeristemCount.curlB, branchMaxSize.curlB;
+numeric branchMeristemOrientation.curlB[],branchMeristemSegment.curlB[], branchMeristemCount.curlB, branchMaxSize.curlB;
 branchTemplate.curlB := ((1/2,0) for a := 60 step 30 until 600: .. (cosd(a), sind(a)) scaled 1/2(1-a/540) endfor) shifted (-1/2, 0);
 branchTemplate.curlB := branchTemplate.curlB rotated 0;
-branchMeristem.curlB0 := subpath (1/4, length(branchTemplate.curlB) - 6) of branchTemplate.curlB;
+branchMeristem.curlB0 := subpath (1/8, length(branchTemplate.curlB)/2) of branchTemplate.curlB;
 branchMeristemOrientation.curlB0 := 1;
-branchMeristem.curlB1 := reverse(subpath (1/4, length(branchTemplate.curlB) - 10) of branchTemplate.curlB);
-branchMeristemOrientation.curlB1 := -1;
-branchMeristemCount.curlB := 2;
+branchMeristemSegment.curlB0 := 1;
+branchMeristem.curlB1 := subpath (length(branchTemplate.curlB)/2, length(branchTemplate.curlB) - 9) of branchTemplate.curlB;
+branchMeristemOrientation.curlB1 := 1;
+branchMeristemSegment.curlB1 := 2;
+branchMeristem.curlB2 := reverse(subpath (1/4, length(branchTemplate.curlB) - 11) of branchTemplate.curlB);
+branchMeristemOrientation.curlB2 := -1;
+branchMeristemSegment.curlB2 := 1;
+branchMeristemCount.curlB := 3;
 branchMinSize.curlB := 5/2mm;
 branchMaxSize.curlB := 2cm;
 
@@ -712,11 +736,15 @@ begingroup
 save pathToMakeBranch, numberOfParts, minSize;
     path pathToMakeBranch[];
     numeric numberOfParts, minSize;
-    minSize := 20mrResolution;
+    minSize := 10mrResolution;
     for particularPath within seedPicture:
         if not filled particularPath:
             pathToMakeBranch0 := pathpart particularPath;
-            numberOfParts := ceiling(arclength(pathToMakeBranch0) / minSize);
+            if greenpart(colorpart particularPath) = 1:
+				numberOfParts := ceiling(arclength(pathToMakeBranch0) / minSize);
+			else:
+				numberOfParts := 1;
+			fi;
             if (numberOfParts = 0):
                 numberOfParts := 1;
             fi;
@@ -727,7 +755,7 @@ save pathToMakeBranch, numberOfParts, minSize;
                     ) of pathToMakeBranch0;
                 addBranch.generic(pathToMakeBranch1, redpart(colorpart particularPath) = 1, (0, 0), 0, 1, false, false);
                 if (greenpart(colorpart particularPath) = 1):
-                    addMeristem (pathToMakeBranch1, 1, branchNumber);
+                    addMeristem (pathToMakeBranch1, 1, 1, branchNumber);
                 fi;
             endfor;
         fi;
@@ -769,7 +797,7 @@ path branchPath[], branchOutline[], branchOutlineAndBranchItself[], meristemPath
 pair branchOrigin[];
 numeric branchOutlineLLx[], branchOutlineURx[], branchOutlineLLy[], branchOutlineURy[];
 string branchType[], meristemType[], meristemOrder[];
-numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[];
+numeric branchNumber, branchAngle[], branchScale[], meristemOrientation[], meristemParentBranch[], branchParent[];
 boolean branchActive[], branchFlipped[];
 
 vardef produceOrnamentImage(expr seedPicture, ornScaleFactor, fgColor, symMode, branchIterations, leafIterations, berryIterations) =

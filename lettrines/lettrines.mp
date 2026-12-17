@@ -84,7 +84,7 @@ forever:
             draw (0, 0) withcolor (0, 1, 0);
         );
     else:
-        brIterations := 2;
+        brIterations := 3;
         lfIterations := 2;
         berIterations := 2;
         scFac := 1;
@@ -92,12 +92,12 @@ forever:
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
             closefrom("lettrine_" & lettrineLine & ".mp");
-            %fill givenOutline0 withcolor (0,0,0);
+            draw givenOutline0 withcolor (0,0,0);
             %draw givenOutline0 withcolor (1,0,0);
-            draw subpath (0,1) of givenOutline0 withcolor (1,1,0);
-            draw subpath (1,2) of givenOutline0 withcolor (1,1,0);
-            draw subpath (2,3) of givenOutline0 withcolor (1,1,0);
-            draw subpath (3,4) of givenOutline0 withcolor (1,1,0);
+            %draw subpath (0,1) of givenOutline0 withcolor (1,1,0);
+            %draw subpath (1,2) of givenOutline0 withcolor (1,1,0);
+            %draw subpath (2,3) of givenOutline0 withcolor (1,1,0);
+            %draw subpath (3,4) of givenOutline0 withcolor (1,1,0);
             for i := 2 step 1 until totalLines:
                 draw givenOutline[i] withcolor (1,1,0);
                 if cycle givenOutline[i]:
@@ -112,9 +112,9 @@ forever:
     fi;
 	currentLetter := image(
 		draw produceOrnamentImage(lettrinePicture, scFac, lettrineFGcolor, symMode, brIterations, lfIterations, berIterations);
-		if (lettrineLine <> "plate") and (lettrineLine <> "tile"):
-			draw givenOutline0 withpen thickpen withcolor lettrineFGcolor;
-		fi;
+		%if (lettrineLine <> "plate") and (lettrineLine <> "tile"):
+		%	draw givenOutline0 withpen thickpen withcolor lettrineFGcolor;
+		%fi;
 	);
     writeOutPicture(lettrineLine & decimal(lettrineCount - 1) & ".mps", currentLetter);
 

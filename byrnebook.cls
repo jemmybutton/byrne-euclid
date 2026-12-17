@@ -58,10 +58,10 @@
 \newdimen\PlateHeight
 \newdimen\pictureIndent
 \newdimen\PcH
-\LettrineSize=1.5cm
-\LettrineScale=300
+\LettrineSize=1.65cm
+\LettrineScale=320
 \LettrinePadding=2mm
-\PlateHeight=1.5cm
+\PlateHeight=1.65cm
 \PlateWidth=7.6cm
 \def\LettrineTotalWidth{\dimexpr \LettrineSize + \LettrinePadding \relax}
 \def\LettrineTotalHeight{\dimexpr \LettrineSize + \LettrinePadding \relax}
