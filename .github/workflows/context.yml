@@ -24,7 +24,7 @@ jobs:
       # Runs a single command using the runners shell
         
       - name: Get fresh fiziko
-        run: git clone https://github.com/jemmybutton/fiziko.git && cp fiziko/fiziko.mp .
+        run: git clone https://github.com/jemmybutton/fiziko.git && cp fiziko/fiziko.mp . && cp fiziko/vinjeto.mp .
         working-directory: lettrines
 
       - name: Build lettrines
