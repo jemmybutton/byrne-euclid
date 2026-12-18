@@ -730,7 +730,7 @@ vardef branchPic(expr brNumber) =
 				a1 := a1 + 180;
 			fi;
 			draw branchOrigin[brNumber] {dir(a1)} .. pp3 withpen thinpen withcolor ornamentForegroundColor;
-			draw sphere.c(w1) shifted pp2 withcolor ornamentForegroundColor;
+			draw sphere.cs(w1) shifted pp2 withcolor ornamentForegroundColor;
 			fill (fullcircle scaled (1pt*ornamentScaleFactor)) shifted pp4 withcolor ornamentForegroundColor;
         else:
             if(length(branchPath[brNumber]) > 0):
