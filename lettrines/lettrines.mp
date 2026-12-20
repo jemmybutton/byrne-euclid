@@ -111,7 +111,7 @@ forever:
         );
     fi;
 	currentLetter := image(
-		draw produceOrnamentImage(lettrinePicture, scFac, symMode, brIterations, lfIterations, berIterations);
+		draw ornament(lettrinePicture, scFac, symMode, brIterations, lfIterations, berIterations);
 		%if (lettrineLine <> "plate") and (lettrineLine <> "tile"):
 		%	draw givenOutline0 withpen thickpen withcolor lettrineFGcolor;
 		%fi;
