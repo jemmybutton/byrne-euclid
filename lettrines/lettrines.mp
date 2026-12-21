@@ -55,7 +55,7 @@ forever:
         brIterations := 6;
         lfIterations := 2;
         berIterations := 1;
-        scFac := 1.2;
+        scFac := 1.3;
         symMode := 1;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
