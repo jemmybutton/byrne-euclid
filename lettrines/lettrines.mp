@@ -52,10 +52,10 @@ forever:
     picture lettrinePicture;
 
     if (lettrineLine = "plate"):
-        brIterations := 6;
-        lfIterations := 2;
-        berIterations := 1;
-        scFac := 1.3;
+        brIterations := 5;
+        lfIterations := 3;
+        berIterations := 2;
+        scFac := 1.2;
         symMode := 1;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
