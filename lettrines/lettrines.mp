@@ -35,6 +35,8 @@ def writeOutPicture (expr fileName, lettrinePicture) =
     endfig;
 enddef;
 
+randomseed := 1;
+
 forever:
     lettrineLine := readfrom(lettrinesFile);
     exitif (lettrineLine = EOF);
@@ -55,7 +57,7 @@ forever:
         brIterations := 5;
         lfIterations := 3;
         berIterations := 2;
-        scFac := 1.2;
+        scFac := 1.3;
         symMode := 1;
         lettrinePicture := image(
             scantokens(readfrom("lettrine_" & lettrineLine & ".mp"));
@@ -111,6 +113,7 @@ forever:
         );
     fi;
 	currentLetter := image(
+		fill givenOutline0 withcolor white;
 		draw ornament(lettrinePicture, scFac, symMode, brIterations, lfIterations, berIterations);
 		%if (lettrineLine <> "plate") and (lettrineLine <> "tile"):
 		%	draw givenOutline0 withpen thickpen withcolor lettrineFGcolor;
