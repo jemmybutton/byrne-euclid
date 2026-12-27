@@ -17,7 +17,10 @@ This feature is turned on by default in the Russian version and can be
 turned on with one line in the English version (though, since small
 letters take space, overall layout may need some adjustment).
 
-All the code for this exists as a standalone LaTeX
+First iterations of the project are described in a [blog post](https://habr.com/en/post/452520/).
+Though the project progressed significantly since its publication.
+
+All the code for this now exists as a standalone LaTeX
 [package](https://github.com/jemmybutton/byrne-latex), it is also
 [on CTAN](https://www.ctan.org/pkg/byrne),and can be used by employing 
 `\usepackage{byrne}`.
@@ -38,9 +41,7 @@ To build the book run `lualatex byrne-en-latex.tex` or
 initials run `mpost lettrines.mp` within `\lettrines` directory.
 
 NB you need the latest version of `byrne` LaTeX package to build the 
-book, since the CTAN version is somewhat old (I'll upload a new one). 
-For this, clone [`byrne-latex` repo](https://github.com/jemmybutton/byrne-latex)
+book. For this, clone [`byrne-latex` repo](https://github.com/jemmybutton/byrne-latex)
 and copy `byrne.*` to the book directory.
 
-See releases for prepared .pdfs (at the moment it's an older ConTeXt 
-version). See Actions for fresher pdfs (unless they are expired).
+See Actions for fresher pdfs (unless they are expired).
