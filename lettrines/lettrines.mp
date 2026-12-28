@@ -15,7 +15,7 @@
 %    You should have received a copy of the GNU General Public License
 %    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-input vinjeto;
+input fiziko-vinjeto;
 
 outputformat := "eps";
 
@@ -34,8 +34,6 @@ def writeOutPicture (expr fileName, lettrinePicture) =
         draw lettrinePicture;
     endfig;
 enddef;
-
-randomseed := 1;
 
 forever:
     lettrineLine := readfrom(lettrinesFile);
